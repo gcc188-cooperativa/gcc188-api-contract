@@ -7,7 +7,7 @@ PagamentoStatus:
     - CANCELADO
 Pagamento:
   type: object
-  description: '"Em atraso" não é um estado: é derivado de status PREVISTO com vencimento anterior a hoje (P5).'
+  description: '"Em atraso" não é um estado: é derivado de status PREVISTO com vencimento anterior a hoje (P5). O campo `em_atraso` apenas expõe esse derivado para conveniência do consumidor.'
   required:
     - id
     - contrato_id
@@ -52,6 +52,10 @@ Pagamento:
       description: valor_bruto − valor_taxa (RN03).
     status:
       $ref: '#/PagamentoStatus'
+    em_atraso:
+      type: boolean
+      readOnly: true
+      description: 'Derivado de `status: PREVISTO` com `data_vencimento` anterior à data de negócio (P5); informativo.'
     data_baixa:
       type:
         - string
@@ -101,6 +105,7 @@ Pagamento:
       valor_taxa: 200
       valor_liquido: 1800
       status: PREVISTO
+      em_atraso: false
       data_baixa: null
       baixado_por_id: null
       data_repasse: null
