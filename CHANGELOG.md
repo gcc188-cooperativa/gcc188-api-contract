@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/gcc188-cooperativa/gcc188-api-contract/compare/gcc188-api-contract-v0.2.0...gcc188-api-contract-v0.3.0) (2026-12-06)
+
+
+### Features
+
+* reconciliar contrato com o backend e documentar consumo dos pacotes ([#18](https://github.com/gcc188-cooperativa/gcc188-api-contract/issues/18)) ([c4bb7a0](https://github.com/gcc188-cooperativa/gcc188-api-contract/commit/c4bb7a0180176cfce57cdf650f69980739860d6f))
+
 ## [0.2.0](https://github.com/gcc188-cooperativa/gcc188-api-contract/compare/gcc188-api-contract-v0.1.0...gcc188-api-contract-v0.2.0) (2026-11-11)
 
 

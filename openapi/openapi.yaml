@@ -1,12 +1,14 @@
 openapi: 3.1.0
 info:
   title: API da Cooperativa de Transportes
-  version: 0.2.0
+  version: 0.3.0
   summary: Contratos, pagamentos, cooperados e despesas.
-  description:
-    Contrato da API REST do sistema de gestão da cooperativa (fonte de verdade — D06). Autenticação por
-    cookies `HttpOnly`; requisições de escrita exigem `X-XSRF-TOKEN` igual ao cookie `XSRF-TOKEN`. JSON em `snake_case`;
-    valores monetários como número decimal com duas casas; erros em `application/problem+json` (RFC 9457).
+  description: >-
+    Contrato da API REST do sistema de gestão da cooperativa (fonte de verdade —
+    D06). Autenticação por cookies `HttpOnly`; requisições de escrita exigem
+    `X-XSRF-TOKEN` igual ao cookie `XSRF-TOKEN`. JSON em `snake_case`; valores
+    monetários como número decimal com duas casas; erros em
+    `application/problem+json` (RFC 9457).
   license:
     name: Proprietary
     identifier: LicenseRef-Proprietary
