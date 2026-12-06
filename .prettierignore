@@ -3,3 +3,5 @@ node_modules/
 ts/dist/
 java/build/
 CHANGELOG.md
+# Gerado pelo Release Please em formato compacto.
+.release-please-manifest.json
