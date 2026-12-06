@@ -230,6 +230,19 @@ Inadimplencia:
     - por_cliente
     - por_cooperado
   properties:
+    referencia:
+      type: string
+      format: date
+      description: Data de referência do cálculo (data de negócio).
+    quantidade_total:
+      type: integer
+      minimum: 0
+      description: Total de pagamentos em atraso somando clientes e cooperados.
+    valor_total:
+      type: number
+      multipleOf: 0.01
+      minimum: 0
+      description: Soma dos valores brutos em atraso (D39).
     por_cliente:
       type: array
       items:
@@ -239,7 +252,10 @@ Inadimplencia:
       items:
         $ref: '#/InadimplenciaItemCooperado'
   examples:
-    - por_cliente:
+    - referencia: '2026-12-06'
+      quantidade_total: 2
+      valor_total: 4000
+      por_cliente:
         - cliente:
             id: 1
             nome: Transportes Alfa Ltda
@@ -283,6 +299,10 @@ Indicadores:
       $ref: '#/IndicadorQuantidadeValor'
     pagamentos_a_repassar:
       $ref: '#/IndicadorQuantidadeValor'
+    quantidade_proximos_vencimentos:
+      type: integer
+      minimum: 0
+      description: Quantidade de vencimentos nos próximos sete dias; complementa a lista `proximos_vencimentos`.
     proximos_vencimentos:
       type: array
       items:
@@ -298,6 +318,7 @@ Indicadores:
       pagamentos_a_repassar:
         quantidade: 2
         valor: 3600
+      quantidade_proximos_vencimentos: 1
       proximos_vencimentos:
         - id: 10
           contrato_id: 5
