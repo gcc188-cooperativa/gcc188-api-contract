@@ -24,6 +24,7 @@ java/                       # projeto Gradle: gera e publica DTOs e interfaces
 ts/                         # empacota o documento e gera tipos TypeScript
 scripts/                    # mock-smoke.sh, check-breaking.sh
 docs/convencoes.md          # convenções do contrato
+docs/divergencias-backend.md # aderência do backend e ajustes pendentes
 .github/workflows/          # ci, governance, release
 ```
 
@@ -86,6 +87,8 @@ dependencies { implementation("br.ufla.gcc188:cooperativa-api-contract:<versão>
 
 A leitura do GitHub Packages exige _token_ mesmo em repositórios públicos: no CI basta o `GITHUB_TOKEN`; localmente, um _token_ pessoal com `read:packages`.
 
+O estado de aderência do backend ao contrato e a lista de ajustes necessários para adotar o pacote gerado estão em [`docs/divergencias-backend.md`](docs/divergencias-backend.md).
+
 ## Java
 
 - Gerador `spring` com `interfaceOnly`, `useSpringBoot4`, `useJackson3`, `useTags` (opções do OpenAPI Generator 7.16.0 em diante), toolchain Java 25 e Spring Boot 4.2.0. DTOs e interfaces em `br.ufla.gcc188.cooperativa.api` (e subpacotes `.model` e `.invoker`).
@@ -101,4 +104,6 @@ A leitura do GitHub Packages exige _token_ mesmo em repositórios públicos: no 
 
 ## Pendências
 
-Nenhuma pendência registrada.
+- O backend ainda não consome o pacote Maven: os DTOs manuais divergem do contrato em
+  alguns nomes e formas. A lista completa e a ordem de migração estão em
+  [`docs/divergencias-backend.md`](docs/divergencias-backend.md).
