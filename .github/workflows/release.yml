@@ -44,7 +44,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   publish-npm:
     name: Publicar npm no GitHub Packages
-    needs: release-please
+    # Publicação sequencial: só roda depois de `publish-java`; se o Java falhar, o npm não é publicado.
+    # `release-please` permanece em `needs` para ler `release_created` (o contexto `needs` só expõe jobs listados).
+    needs: [release-please, publish-java]
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
     steps:
