@@ -15,12 +15,12 @@
     "prepare": "lefthook install"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.2.4",
-    "@redocly/cli": "^2.82.0",
+    "@redocly/cli": "^2.90.0",
     "@stoplight/prism-cli": "^5.16.0",
     "@stoplight/spectral-cli": "^6.13.0",
-    "lefthook": "^2.2.2",
-    "prettier": "^3.10.1"
+    "lefthook": "^2.3.2",
+    "prettier": "^3.10.2"
   }
 }
