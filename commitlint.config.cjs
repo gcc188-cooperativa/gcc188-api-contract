@@ -5,6 +5,8 @@ module.exports = {
     'scope-enum': [2, 'always', [
       'autenticacao', 'usuarios', 'cooperados', 'clientes', 'contratos', 'pagamentos',
       'despesas', 'relatorios', 'painel', 'comum', 'java', 'ts', 'ci', 'deps', 'docs',
+      // Release Please usa o branch de destino como escopo (`chore(master): release ...`).
+      'master', 'release',
     ]],
     'header-max-length': [2, 'always', 100],
     // Dependabot inclui tabelas e URLs no corpo; não há limite de largura no

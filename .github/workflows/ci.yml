@@ -31,7 +31,13 @@ jobs:
         with: { node-version: lts/*, cache: npm }
       - run: npm ci
       - name: Instalar oasdiff
-        run: curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | sh
+        # Versão fixada: evita a consulta a /releases/latest, sujeita a rate limit (HTTP 403).
+        # Instala em ~/.local/bin para não depender de escrita em /usr/local/bin.
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh \
+            | INSTALL_DIR="$HOME/.local/bin" version=1.11.7 sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: npm run breaking
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
