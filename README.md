@@ -1,8 +1,10 @@
 # gcc188-api-contract
 
-Fonte de verdade da API REST da cooperativa de transportes (D06, _contract-first_): recursos, esquemas, erros e segurança em **OpenAPI 3.1**. Backend e front **não copiam** o documento; consomem **pacotes versionados** gerados aqui e publicados no **GitHub Packages** da organização Cooperativa, `gcc188-cooperativa` no GitHub (D07).
+Fonte de verdade da API REST da cooperativa de transportes (D06, _contract-first_): recursos, esquemas, erros e segurança em **OpenAPI 3.1**, conforme o [Design](https://github.com/gcc188-cooperativa/gcc188-docs/blob/master/Design/Design.pdf) e os requisitos em `gcc188-docs`. Backend e front **não copiam** o documento: o alvo é consumir os **pacotes versionados** gerados aqui e publicados no **GitHub Packages** da organização Cooperativa, `gcc188-cooperativa` no GitHub (D07).
 
-| Artefato publicado (GitHub Packages, mesma versão) | Conteúdo                                                           | Consumidor                            |
+> **Estado atual do consumo:** os pacotes estão publicados, mas **backend e front ainda não os consomem** — ambos mantêm DTOs e tipos próprios. A adoção dos pacotes é a fase 3 da migração (ver [Pendências](#pendências) e [`docs/divergencias-backend.md`](docs/divergencias-backend.md)).
+
+| Artefato publicado (GitHub Packages, mesma versão) | Conteúdo                                                           | Consumidor (alvo)                     |
 | -------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------- |
 | Maven `br.ufla.gcc188:cooperativa-api-contract`    | DTOs e interfaces Spring (`ContratosApi`, …), modo `interfaceOnly` | backend implementa as interfaces      |
 | npm `@gcc188-cooperativa/api-contract`             | `dist/openapi.yaml`, `dist/openapi.json` e tipos TS                | front gera hooks, Zod e MSW com Orval |
@@ -47,7 +49,7 @@ npm run breaking       # oasdiff contra a última tag (requer o binário oasdiff
 
 ## Fluxo de trabalho (tarefa #21)
 
-- **Ramos:** _trunk-based_ protegido (D04): `master` + ramos curtos `feat/*`, `fix/*` e `docs/*` (até 2 dias úteis), PR com revisão e verificações obrigatórias, _squash merge_.
+- **Ramos:** _trunk-based_ protegido (D04): um único ramo de longa vida, `master` (não há `develop`); trabalho em ramos curtos `feat/*`, `fix/*` e `docs/*` (até 2 dias úteis), PR com revisão e verificações obrigatórias, _squash merge_.
 - **Commits:** _Conventional Commits_ `tipo(escopo): descrição (RF-xxx-NN)`; escopos válidos em `commitlint.config.cjs`. Ex.: `feat(contratos): aprovar contrato e gerar pagamentos (RF-CTR-04)`. Referência sugerida na tarefa: [iuricode/padrões-de-commits](https://github.com/iuricode/padroes-de-commits); adotamos Conventional Commits em vez disso por compatibilidade com commitlint, Release Please e geração automática de changelog.
 - **Pastas:** fonte OpenAPI em `openapi/`, geradores em `java/` e `ts/`, convenções em `docs/convencoes.md`. Contrato e artefatos gerados versionados aqui; requisitos e design ficam em `gcc188-docs`.
 - **`.gitignore`:** ignora artefatos gerados e arquivos locais, mantendo versionado apenas o que é fonte ou necessário para build reproduzível.
@@ -55,7 +57,7 @@ npm run breaking       # oasdiff contra a última tag (requer o binário oasdiff
   - `.env`, `.env.*` (exceto `.env.example`): segredos e configuração local.
   - `.idea/`, `.vscode/`, `*.iml`, `*.log`, `.DS_Store`, `Thumbs.db`: metadados de IDE, logs e arquivos de SO.
   - Padrões Gradle de gitignore.io (`gradle-app.setting`, `.gradletasknamecache`, `*.hprof`, `.project`, `.classpath`), com exceção explícita de `!gradle-wrapper.jar` e `!gradle-wrapper.properties` para versionar o wrapper.
-- **Versão:** SemVer via Release Please. Cada push em `master` abre/atualiza o PR de release (`CHANGELOG.md`, `java/gradle.properties`, `ts/package.json`, `info.version`). Ao integrá-lo, cria-se a tag `vX.Y.Z` e os dois pacotes são publicados no GitHub Packages no mesmo workflow.
+- **Versão:** SemVer via Release Please. Cada push em `master` abre/atualiza o PR de release (`CHANGELOG.md`, `java/gradle.properties`, `ts/package.json`, `info.version`). Ao integrá-lo, cria-se a tag `vX.Y.Z` (sem prefixo do pacote) e os dois pacotes são publicados no GitHub Packages no mesmo workflow, com o Maven antes do npm.
 - **Compatibilidade:** antes da 1.0.0 mudança incompatível é _minor_; depois, remover/renomear campo, torná-lo obrigatório ou mudar tipo é _major_ e exige `!` no título do PR (`feat(contratos)!: ...`). Remoção passa antes por `deprecated: true` por ao menos uma _minor_.
 - **Verificação:** `lefthook` roda `pre-commit` (Spectral/Prettier) e `commit-msg` (commitlint); `governance` valida título de PR e commits no CI.
 
@@ -72,7 +74,9 @@ npm run breaking       # oasdiff contra a última tag (requer o binário oasdiff
 
 O teste do contrato contra a implementação (Schemathesis) roda no CI do backend.
 
-## Consumo
+## Consumo (planejado — fase 3)
+
+Ainda **não há consumo** pelos demais repositórios: backend e front seguem com DTOs e tipos próprios. As instruções abaixo valem para a migração da fase 3.
 
 Os pacotes são publicados **somente no GitHub Packages** (`maven.pkg.github.com` e `npm.pkg.github.com`); não há publicação no Maven Central nem no npmjs.
 
@@ -104,6 +108,9 @@ O estado de aderência do backend ao contrato e a lista de ajustes necessários 
 
 ## Pendências
 
-- O backend ainda não consome o pacote Maven: os DTOs manuais divergem do contrato em
-  alguns nomes e formas. A lista completa e a ordem de migração estão em
-  [`docs/divergencias-backend.md`](docs/divergencias-backend.md).
+- **Fase 3 — consumidores.** Nem o backend nem o front consomem os pacotes publicados
+  ainda. O backend deve adotar o pacote Maven e implementar as interfaces geradas; os DTOs
+  manuais divergem do contrato em alguns nomes e formas, e a lista completa com a ordem de
+  migração está em [`docs/divergencias-backend.md`](docs/divergencias-backend.md). O front
+  deve adotar o pacote npm e gerar hooks, Zod e MSW com o Orval.
+- O estado de aderência e as decisões de contrato são registrados no [Design](https://github.com/gcc188-cooperativa/gcc188-docs/blob/master/Design/Design.pdf).
