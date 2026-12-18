@@ -1,25 +1,16 @@
 name: governance
+
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
-permissions:
-  contents: read
-  pull-requests: read
+    types: [opened, edited, reopened, synchronize]
+
 jobs:
-  titulo-do-pr:
-    name: Título no padrão Conventional Commits
-    runs-on: ubuntu-latest
-    steps:
-      - uses: amannn/action-semantic-pull-request@v6
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  commitlint:
-    name: commitlint nos commits do PR
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v7
-        with: { node-version: lts/*, cache: npm }
-      - run: npm ci
-      - run: npx --no-install commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}"
+  governanca:
+    uses: gcc188-cooperativa/.github/.github/workflows/governanca.yml@master
+    with:
+      base_branch: ${{ github.base_ref }}
+      source_guard: false
+    permissions:
+      contents: read
+      pull-requests: read
+      packages: read
