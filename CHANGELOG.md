@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/gcc188-cooperativa/gcc188-api-contract/compare/v0.4.0...v0.4.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **usuarios:** documentar 422 na alteração de situação ([#27](https://github.com/gcc188-cooperativa/gcc188-api-contract/issues/27)) ([14c352e](https://github.com/gcc188-cooperativa/gcc188-api-contract/commit/14c352e84b85f785fe1c88ef49eb1f5e8bc358fa))
+
 ## [0.4.0](https://github.com/gcc188-cooperativa/gcc188-api-contract/compare/v0.3.0...v0.4.0) (2026-12-14)
 
 
