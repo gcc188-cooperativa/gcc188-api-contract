@@ -22,7 +22,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@redocly/cli": "^2.87.0",
+    "@redocly/cli": "^2.91.0",
     "openapi-typescript": "^7.4.0",
     "typescript": "^5.9.3"
   }
