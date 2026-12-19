@@ -17,10 +17,10 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.2.4",
-    "@redocly/cli": "^2.91.0",
+    "@redocly/cli": "^2.94.0",
     "@stoplight/prism-cli": "^5.16.0",
     "@stoplight/spectral-cli": "^6.13.0",
-    "lefthook": "^2.3.2",
-    "prettier": "^3.10.2"
+    "lefthook": "^2.3.3",
+    "prettier": "^3.10.3"
   }
 }
