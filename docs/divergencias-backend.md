@@ -3,13 +3,13 @@
 ## Contexto
 
 Este repositório é a **fonte de verdade** da API (D06, _contract-first_): o front gera
-tipos a partir do documento e o backend deve implementar as interfaces geradas (D07).
-O front já foi gerado a partir do contrato e usa os nomes canônicos abaixo.
+tipos a partir do documento e o backend implementa as interfaces geradas (D07). Ambos
+consomem os pacotes publicados e usam os nomes canônicos abaixo.
 
-O backend foi escrito à mão antes de o pacote Maven existir (ver `Desvios e decisões a
-confirmar` no README do `gcc188-backend`). Ao adotar o pacote gerado, os DTOs e
-controladores precisam ser alinhados ao contrato. Este documento registra exatamente
-o que foi acrescentado ao contrato e o que o backend precisa ajustar.
+O backend foi escrito à mão antes de o pacote Maven existir. Na adoção do pacote gerado
+(release 0.7.0, PR #172), os DTOs e controladores foram alinhados ao contrato. Este
+documento registra o que foi acrescentado ao contrato e os ajustes então realizados,
+mantidos como histórico da migração.
 
 ## Campos acrescentados ao contrato
 
@@ -24,9 +24,12 @@ que o backend já expõe.
 | `Inadimplencia` | `valor_total`                     | number  | Soma dos valores brutos em atraso                                 |
 | `Indicadores`   | `quantidade_proximos_vencimentos` | integer | Contagem dos vencimentos dos próximos sete dias                   |
 
-## Ajustes necessários no backend
+## Ajustes realizados no backend (histórico)
 
-| #   | Operação                                                 | Contrato (canônico)                                                                         | Backend atual                                                           | Ação no backend                                                                                                               |
+Os ajustes abaixo eram necessários antes da adoção do pacote gerado e foram implementados
+no backend no PR #172 (release 0.7.0); a tabela fica como registro histórico.
+
+| #   | Operação                                                 | Contrato (canônico)                                                                         | Backend anterior                                                        | Ação no backend                                                                                                               |
 | --- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | 1   | `GET /auth/me`, `POST /auth/login`, `POST /auth/refresh` | `SessaoUsuario`: `usuario_id`, `vinculo_id`                                                 | `MeResponse`: `id`, `vinculo`                                           | Renomear para `usuario_id` e `vinculo_id` (ou retornar o modelo gerado).                                                      |
 | 2   | `POST /usuarios/{id}/redefinicao-senha`                  | corpo `{ senha_temporaria }`                                                                | corpo `{ senha }`                                                       | Renomear o campo do request para `senha_temporaria`.                                                                          |
@@ -41,7 +44,7 @@ que o backend já expõe.
 | 11  | `GET /cooperados/{id}/extrato` → `despesas[]`            | `Despesa` completo                                                                          | `LinhaDespesa` reduzido                                                 | Retornar `Despesa` completo (o front usa apenas `id`, `categoria`, `descricao`, `valor` e `data_despesa`).                    |
 | 12  | `GET /cooperados/{id}/extrato` → `cooperado`             | `CooperadoResumo` (`id`, `matricula`, `nome`)                                               | `Parte` (`id`, `nome`)                                                  | Incluir `matricula`.                                                                                                          |
 
-## Como cada consumidor deve usar os pacotes
+## Como cada consumidor usa os pacotes
 
 ### Front (npm)
 
@@ -51,8 +54,9 @@ npm install @gcc188-cooperativa/api-contract@<versão>
 ```
 
 - O contrato empacotado fica em `node_modules/@gcc188-cooperativa/api-contract/dist/openapi.yaml`.
-- O front gera `src/shared/api/schema.d.ts` com `openapi-typescript` (ou Orval) e consome os
-  tipos diretamente; não copie o YAML para dentro do front.
+- O front gera `src/shared/api/schema.d.ts` com `openapi-typescript` (`npm run generate:api`)
+  e consome os tipos diretamente; não copia o YAML para dentro do front.
+- O CI executa a geração e falha se o schema versionado divergir do pacote.
 - A leitura do GitHub Packages exige _token_ (`read:packages`); no CI, use `GITHUB_TOKEN`.
 
 ### Backend (Maven/Gradle)
@@ -68,7 +72,7 @@ dependencies { implementation("br.ufla.gcc188:cooperativa-api-contract:<versão>
 
 - O artefato traz DTOs e interfaces Spring (`interfaceOnly`) no pacote base
   `br.ufla.gcc188.cooperativa.api`.
-- Implemente as interfaces nos controladores e remova os DTOs manuais; o compilador
-  passa a acusar qualquer divergência em relação ao contrato.
-- Os ajustes da tabela acima devem ser feitos **antes** de trocar os DTOs manuais pelas
+- Os controladores implementam as interfaces geradas e usam os modelos do contrato; os
+  DTOs manuais foram removidos. O compilador acusa qualquer divergência em relação ao contrato.
+- Os ajustes da tabela acima foram feitos antes de trocar os DTOs manuais pelas
   interfaces geradas.

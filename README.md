@@ -1,13 +1,13 @@
 # gcc188-api-contract
 
-Fonte de verdade da API REST da cooperativa de transportes (D06, _contract-first_): recursos, esquemas, erros e segurança em **OpenAPI 3.1**, conforme o [Design](https://github.com/gcc188-cooperativa/gcc188-docs/blob/master/Design/Design.pdf) e os requisitos em `gcc188-docs`. Backend e front **não copiam** o documento: o alvo é consumir os **pacotes versionados** gerados aqui e publicados no **GitHub Packages** da organização Cooperativa, `gcc188-cooperativa` no GitHub (D07).
+Fonte de verdade da API REST da cooperativa de transportes (D06, _contract-first_): recursos, esquemas, erros e segurança em **OpenAPI 3.1**, conforme o [Design](https://github.com/gcc188-cooperativa/gcc188-docs/blob/master/Design/Design.pdf) e os requisitos em `gcc188-docs`. Backend e front **não copiam** o documento: consomem os **pacotes versionados** gerados aqui e publicados no **GitHub Packages** da organização Cooperativa, `gcc188-cooperativa` no GitHub (D07).
 
-> **Estado atual do consumo:** os pacotes estão publicados, mas **backend e front ainda não os consomem** — ambos mantêm DTOs e tipos próprios. A adoção dos pacotes é a fase 3 da migração (ver [Pendências](#pendências) e [`docs/divergencias-backend.md`](docs/divergencias-backend.md)).
+> **Estado atual do consumo:** o backend e o front consomem os pacotes publicados na mesma versão. O backend implementa as interfaces e usa os modelos gerados; o front gera `src/shared/api/schema.d.ts` com `openapi-typescript`. Detalhes em [Consumo](#consumo) e [`docs/divergencias-backend.md`](docs/divergencias-backend.md).
 
-| Artefato publicado (GitHub Packages, mesma versão) | Conteúdo                                                           | Consumidor (alvo)                     |
-| -------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------- |
-| Maven `br.ufla.gcc188:cooperativa-api-contract`    | DTOs e interfaces Spring (`ContratosApi`, …), modo `interfaceOnly` | backend implementa as interfaces      |
-| npm `@gcc188-cooperativa/api-contract`             | `dist/openapi.yaml`, `dist/openapi.json` e tipos TS                | front gera hooks, Zod e MSW com Orval |
+| Artefato publicado (GitHub Packages, mesma versão) | Conteúdo                                                           | Consumidor (atual)                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------- |
+| Maven `br.ufla.gcc188:cooperativa-api-contract`    | DTOs e interfaces Spring (`ContratosApi`, …), modo `interfaceOnly` | backend implementa as interfaces e usa os modelos gerados |
+| npm `@gcc188-cooperativa/api-contract`             | `dist/openapi.yaml`, `dist/openapi.json` e tipos TS                | front gera `schema.d.ts` com `openapi-typescript`         |
 
 ## Estrutura
 
@@ -26,7 +26,7 @@ java/                       # projeto Gradle: gera e publica DTOs e interfaces
 ts/                         # empacota o documento e gera tipos TypeScript
 scripts/                    # mock-smoke.sh, check-breaking.sh
 docs/convencoes.md          # convenções do contrato
-docs/divergencias-backend.md # aderência do backend e ajustes pendentes
+docs/divergencias-backend.md # histórico da adoção do contrato pelo backend
 .github/workflows/          # ci, governance, release
 ```
 
@@ -74,24 +74,17 @@ npm run breaking       # oasdiff contra a última tag (requer o binário oasdiff
 
 O teste do contrato contra a implementação (Schemathesis) roda no CI do backend.
 
-## Consumo (planejado — fase 3)
-
-Ainda **não há consumo** pelos demais repositórios: backend e front seguem com DTOs e tipos próprios. As instruções abaixo valem para a migração da fase 3.
+## Consumo
 
 Os pacotes são publicados **somente no GitHub Packages** (`maven.pkg.github.com` e `npm.pkg.github.com`); não há publicação no Maven Central nem no npmjs.
 
-**Backend (Gradle):** declare a versão em `gradle/libs.versions.toml` e implemente as interfaces geradas. Coordenadas: `groupId` `br.ufla.gcc188`, `artifactId` `cooperativa-api-contract`, pacote base `br.ufla.gcc188.cooperativa.api`.
+**Backend (Gradle):** a versão fica fixada em `gradle/libs.versions.toml` (`br.ufla.gcc188:cooperativa-api-contract`), com o repositório `https://maven.pkg.github.com/gcc188-cooperativa/gcc188-api-contract` e credenciais `GITHUB_ACTOR`/`GITHUB_TOKEN` (ou `gpr.user`/`gpr.key`). Os controladores implementam as interfaces geradas (`AutenticacaoApi`, `ContratosApi`, …) e usam os modelos de `br.ufla.gcc188.cooperativa.api.model`; os DTOs manuais foram removidos. O CI do backend executa Schemathesis contra o documento publicado do contrato.
 
-```kotlin
-repositories { maven("https://maven.pkg.github.com/gcc188-cooperativa/gcc188-api-contract") { credentials { username = ...; password = ... } } }
-dependencies { implementation("br.ufla.gcc188:cooperativa-api-contract:<versão>") }
-```
-
-**Front (npm):** `.npmrc` com `@gcc188-cooperativa:registry=https://npm.pkg.github.com`; o Orval lê `node_modules/@gcc188-cooperativa/api-contract/dist/openapi.yaml`.
+**Front (npm):** a versão fica fixada em `package.json` (`@gcc188-cooperativa/api-contract`) e o `.npmrc` aponta `@gcc188-cooperativa:registry=https://npm.pkg.github.com`. O comando `npm run generate:api` executa `openapi-typescript` sobre `node_modules/@gcc188-cooperativa/api-contract/dist/openapi.yaml` e gera `src/shared/api/schema.d.ts`; o CI roda a geração e falha se o arquivo divergir do pacote.
 
 A leitura do GitHub Packages exige _token_ mesmo em repositórios públicos: no CI basta o `GITHUB_TOKEN`; localmente, um _token_ pessoal com `read:packages`.
 
-O estado de aderência do backend ao contrato e a lista de ajustes necessários para adotar o pacote gerado estão em [`docs/divergencias-backend.md`](docs/divergencias-backend.md).
+A integração do front usa `openapi-typescript` (decisão B4); Orval, Zod e React Hook Form ficaram postergados. O histórico da migração do backend e os ajustes já implementados estão em [`docs/divergencias-backend.md`](docs/divergencias-backend.md).
 
 ## Java
 
@@ -108,9 +101,5 @@ O estado de aderência do backend ao contrato e a lista de ajustes necessários 
 
 ## Pendências
 
-- **Fase 3 — consumidores.** Nem o backend nem o front consomem os pacotes publicados
-  ainda. O backend deve adotar o pacote Maven e implementar as interfaces geradas; os DTOs
-  manuais divergem do contrato em alguns nomes e formas, e a lista completa com a ordem de
-  migração está em [`docs/divergencias-backend.md`](docs/divergencias-backend.md). O front
-  deve adotar o pacote npm e gerar hooks, Zod e MSW com o Orval.
+- Nenhuma pendência estrutural da fase 3: backend e front já consomem os pacotes publicados.
 - O estado de aderência e as decisões de contrato são registrados no [Design](https://github.com/gcc188-cooperativa/gcc188-docs/blob/master/Design/Design.pdf).
