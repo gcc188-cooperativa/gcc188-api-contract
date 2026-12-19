@@ -66,3 +66,23 @@ Os pacotes exigem _token_ de leitura do GitHub Packages mesmo em repositórios p
 
 - **Backend:** versão fixada em `gradle/libs.versions.toml`; repositório Maven `https://maven.pkg.github.com/gcc188-cooperativa/gcc188-api-contract` com `GITHUB_ACTOR`/`GITHUB_TOKEN` (ou `gpr.user`/`gpr.key`). Os controladores implementam as interfaces geradas (`AutenticacaoApi`, `ContratosApi`, …) e usam os modelos de `br.ufla.gcc188.cooperativa.api.model`; os DTOs manuais foram removidos. O CI do backend executa Schemathesis contra o documento publicado.
 - **Front:** versão fixada em `package.json`; o `.npmrc` aponta `@gcc188-cooperativa:registry=https://npm.pkg.github.com`. `npm run generate:api` executa `openapi-typescript` sobre `node_modules/@gcc188-cooperativa/api-contract/dist/openapi.yaml` e gera `src/shared/api/schema.d.ts`; o CI falha se o schema versionado divergir. Orval, Zod e React Hook Form ficaram postergados (B4).
+
+## CI
+
+| Job          | O que verifica                                            |
+| ------------ | --------------------------------------------------------- |
+| `lint`       | Spectral, Redocly, Prettier e yamllint                    |
+| `breaking`   | oasdiff contra a última tag e política de compatibilidade |
+| `java`       | geração Java compila (`./gradlew build`)                  |
+| `typescript` | `tsc --noEmit` sobre os tipos gerados                     |
+| `mock-smoke` | Prism sobe e os exemplos validam contra os esquemas       |
+| `governance` | título do PR e mensagens de commit                        |
+
+## Fluxo de trabalho
+
+- **Ramos:** _trunk-based_ protegido (D04) — apenas `master` é de longa vida; trabalho em ramos curtos (`docs/*`, `feat/*`, `fix/*`, `chore/*`, `ci/*`, `test/*`, `hotfix/*`), PR com verificações obrigatórias e _squash merge_.
+- **Commits:** Conventional Commits com escopo válido em `commitlint.config.cjs`. Exemplos: `feat(contratos): aprovar contrato e gerar pagamentos (RF-CTR-04)` e `docs(docs): atualizar convenções`. O `lefthook` roda Spectral/Prettier no `pre-commit`, commitlint no `commit-msg` e bundle/geração no `pre-push`.
+- **Versão e publicação:** o Release Please abre ou atualiza o PR de release a cada push em `master` (`CHANGELOG.md`, `java/gradle.properties`, `ts/package.json` e `info.version`). Ao integrá-lo, o workflow cria a tag `vX.Y.Z` e publica os pacotes primeiro no Maven e depois no npm.
+- **Compatibilidade:** antes da 1.0.0, mudança incompatível gera _minor_; a partir da 1.0.0, remoção, renomeação ou mudança de tipo exige `!` no título do PR e uma _major_. Remoções passam antes por `deprecated: true` por ao menos uma _minor_.
+- **Decisões registradas:** PD01 — organização `gcc188-cooperativa` e escopo npm fixo `@gcc188-cooperativa/api-contract`; PD02 — publicação exclusiva no GitHub Packages; PD03 — `groupId br.ufla.gcc188`, `artifactId cooperativa-api-contract` e pacote base `br.ufla.gcc188.cooperativa.api`; PD12 — Spring Boot `4.2.0` em `java/gradle/libs.versions.toml`; Gradle `9.1.0` versionado via wrapper em `java/`.
+- **Documentação:** requisitos e Design ficam em `gcc188-docs`; este repositório guarda o contrato e seus geradores.
