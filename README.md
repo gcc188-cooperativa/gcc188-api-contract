@@ -1,105 +1,88 @@
 # gcc188-api-contract
 
-Fonte de verdade da API REST da cooperativa de transportes (D06, _contract-first_): recursos, esquemas, erros e segurança em **OpenAPI 3.1**, conforme o [Design](https://github.com/gcc188-cooperativa/gcc188-docs/blob/master/Design/Design.pdf) e os requisitos em `gcc188-docs`. Backend e front **não copiam** o documento: consomem os **pacotes versionados** gerados aqui e publicados no **GitHub Packages** da organização Cooperativa, `gcc188-cooperativa` no GitHub (D07).
+Contrato **OpenAPI 3.1** da API REST da cooperativa de transportes — fonte de verdade do sistema (_contract-first_, D06). Requisitos e decisões estão em [gcc188-docs](https://github.com/gcc188-cooperativa/gcc188-docs); backend e front não copiam o documento, mas consomem os pacotes versionados publicados no **GitHub Packages** (D07).
 
-> **Estado atual do consumo:** o backend e o front consomem os pacotes publicados na mesma versão. O backend implementa as interfaces e usa os modelos gerados; o front gera `src/shared/api/schema.d.ts` com `openapi-typescript`. Detalhes em [Consumo](#consumo) e [`docs/divergencias-backend.md`](docs/divergencias-backend.md).
+**Versão atual:** 0.4.1 (`.release-please-manifest.json`). Cobertura: 35 rotas, 47 operações e 53 esquemas.
 
-| Artefato publicado (GitHub Packages, mesma versão) | Conteúdo                                                           | Consumidor (atual)                                        |
-| -------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------- |
-| Maven `br.ufla.gcc188:cooperativa-api-contract`    | DTOs e interfaces Spring (`ContratosApi`, …), modo `interfaceOnly` | backend implementa as interfaces e usa os modelos gerados |
-| npm `@gcc188-cooperativa/api-contract`             | `dist/openapi.yaml`, `dist/openapi.json` e tipos TS                | front gera `schema.d.ts` com `openapi-typescript`         |
+| Pacote (GitHub Packages)                        | Conteúdo                                                                               | Consumo                                                          |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Maven `br.ufla.gcc188:cooperativa-api-contract` | DTOs e interfaces Spring (`interfaceOnly`) em `br.ufla.gcc188.cooperativa.api[.model]` | backend implementa as interfaces e usa os modelos gerados        |
+| npm `@gcc188-cooperativa/api-contract`          | `dist/openapi.yaml`, `dist/openapi.json` e tipos TypeScript                            | front gera `src/shared/api/schema.d.ts` com `openapi-typescript` |
+
+Os dois pacotes são publicados na mesma versão, somente no GitHub Packages.
+
+## Início rápido
+
+Requisitos: Node.js LTS e npm. O binário `oasdiff` só é necessário para `npm run breaking`.
+
+```bash
+npm ci               # instala ferramentas e ganchos lefthook
+npm run lint         # Spectral + Redocly + Prettier
+npm run bundle       # gera build/openapi.yaml
+npm run mock         # Prism em http://127.0.0.1:4010
+npm run mock:smoke   # valida exemplos contra os esquemas
+npm run breaking     # compara com a última tag (oasdiff)
+```
+
+O Prism serve na raiz e ignora o prefixo relativo `/api/v1` de `servers`; no sistema integrado o Caddy roteia `/api/*` para o backend (`gcc188-infra`).
+
+Para validar os geradores:
+
+```bash
+(cd java && ./gradlew build)                     # DTOs e interfaces Java (Java 25, wrapper Gradle 9.1.0)
+(cd ts && npm ci && npm run build && npm run typecheck)
+```
 
 ## Estrutura
 
 ```text
 openapi/
-├── openapi.yaml            # entrada: info, servers, security, tags e mapa rota → arquivo
-├── paths/                  # um arquivo por recurso (usuarios, contratos, pagamentos, ...)
+├── openapi.yaml            # info, servers, security, tags e mapa rota → arquivo
+├── paths/                  # um arquivo por recurso
 └── components/
-    ├── schemas/            # DTOs e enumerações, por módulo
+    ├── schemas/            # DTOs e enumerações por módulo
     ├── parameters/         # Id, Page, Size, Sort
-    ├── responses/          # 400, 401, 403, 404, 409 e 422 (application/problem+json)
-    └── examples/           # exemplos de erro (usados por Prism e MSW)
+    ├── responses/          # erros 400, 401, 403, 404, 409 e 422 (application/problem+json)
+    └── examples/           # exemplos de erro usados por Prism e MSW
 java/                       # projeto Gradle: gera e publica DTOs e interfaces
-├── gradlew / gradlew.bat   # wrapper Gradle 9.1.0 versionado
-└── gradle/wrapper/         # jar + properties do wrapper
-ts/                         # empacota o documento e gera tipos TypeScript
+ts/                         # empacota o documento e gera os tipos TypeScript
 scripts/                    # mock-smoke.sh, check-breaking.sh
-docs/convencoes.md          # convenções do contrato
-docs/divergencias-backend.md # histórico da adoção do contrato pelo backend
-.github/workflows/          # ci, governance, release
+docs/                       # convencoes.md e divergencias-backend.md
+.github/workflows/          # ci, governance e release
 ```
 
-Cobertura: 35 rotas, 47 operações e 53 esquemas (seção 10 da especificação e os acréscimos da Δ07: `/auth/refresh`, `/auth/logout`, `/auth/me`, `/usuarios/{id}/redefinicao-senha`).
+## Como alterar o contrato
 
-## Uso diário
+1. Edite `openapi/paths/<recurso>.yaml` e os esquemas em `openapi/components/schemas/`, seguindo [`docs/convencoes.md`](docs/convencoes.md) (campos `snake_case`, dinheiro com `multipleOf: 0.01`, erros `application/problem+json`, exemplos obrigatórios).
+2. Registre a rota ou o `$ref` em `openapi/openapi.yaml` ao criar um arquivo novo.
+3. Rode `npm run lint` e `npm run mock:smoke`.
+4. Abra um PR com título e commits em Conventional Commits; informe requisitos e impacto de compatibilidade.
 
-```bash
-npm ci                 # Redocly, Spectral, Prism, Prettier, commitlint, lefthook
-npm run lint           # Spectral (sobre o bundle) + Redocly + Prettier
-npm run bundle         # build/openapi.yaml (arquivo único)
-npm run mock           # mock do Prism em http://127.0.0.1:4010
-npm run mock:smoke     # sobe o Prism e confere que os exemplos respondem e validam
-npm run breaking       # oasdiff contra a última tag (requer o binário oasdiff)
-(cd ts && npm ci && npm run build && npm run typecheck)
-(cd java && ./gradlew build)
-```
+O histórico da adoção pelo backend e os ajustes realizados estão em [`docs/divergencias-backend.md`](docs/divergencias-backend.md).
 
-> O Prism serve na raiz (ignora o prefixo relativo `/api/v1` de `servers`). No sistema integrado, o Caddy roteia `/api/*` ao backend (`gcc188-infra`).
+## Consumo pelos repositórios
 
-## Fluxo de trabalho (tarefa #21)
+Os pacotes exigem _token_ de leitura do GitHub Packages mesmo em repositórios públicos: no CI basta `GITHUB_TOKEN`; localmente, use um PAT com `read:packages`.
 
-- **Ramos:** _trunk-based_ protegido (D04): um único ramo de longa vida, `master` (não há `develop`); trabalho em ramos curtos `feat/*`, `fix/*` e `docs/*` (até 2 dias úteis), PR com revisão e verificações obrigatórias, _squash merge_.
-- **Commits:** _Conventional Commits_ `tipo(escopo): descrição (RF-xxx-NN)`; escopos válidos em `commitlint.config.cjs`. Ex.: `feat(contratos): aprovar contrato e gerar pagamentos (RF-CTR-04)`. Referência sugerida na tarefa: [iuricode/padrões-de-commits](https://github.com/iuricode/padroes-de-commits); adotamos Conventional Commits em vez disso por compatibilidade com commitlint, Release Please e geração automática de changelog.
-- **Pastas:** fonte OpenAPI em `openapi/`, geradores em `java/` e `ts/`, convenções em `docs/convencoes.md`. Contrato e artefatos gerados versionados aqui; requisitos e design ficam em `gcc188-docs`.
-- **`.gitignore`:** ignora artefatos gerados e arquivos locais, mantendo versionado apenas o que é fonte ou necessário para build reproduzível.
-  - `node_modules/`, `build/`, `ts/dist/`, `ts/node_modules/`, `java/build/`, `java/.gradle/`, `java/.idea/`: dependências e saídas de geração/compilação.
-  - `.env`, `.env.*` (exceto `.env.example`): segredos e configuração local.
-  - `.idea/`, `.vscode/`, `*.iml`, `*.log`, `.DS_Store`, `Thumbs.db`: metadados de IDE, logs e arquivos de SO.
-  - Padrões Gradle de gitignore.io (`gradle-app.setting`, `.gradletasknamecache`, `*.hprof`, `.project`, `.classpath`), com exceção explícita de `!gradle-wrapper.jar` e `!gradle-wrapper.properties` para versionar o wrapper.
-- **Versão:** SemVer via Release Please. Cada push em `master` abre/atualiza o PR de release (`CHANGELOG.md`, `java/gradle.properties`, `ts/package.json`, `info.version`). Ao integrá-lo, cria-se a tag `vX.Y.Z` (sem prefixo do pacote) e os dois pacotes são publicados no GitHub Packages no mesmo workflow, com o Maven antes do npm.
-- **Compatibilidade:** antes da 1.0.0 mudança incompatível é _minor_; depois, remover/renomear campo, torná-lo obrigatório ou mudar tipo é _major_ e exige `!` no título do PR (`feat(contratos)!: ...`). Remoção passa antes por `deprecated: true` por ao menos uma _minor_.
-- **Verificação:** `lefthook` roda `pre-commit` (Spectral/Prettier) e `commit-msg` (commitlint); `governance` valida título de PR e commits no CI.
+- **Backend:** versão fixada em `gradle/libs.versions.toml`; repositório Maven `https://maven.pkg.github.com/gcc188-cooperativa/gcc188-api-contract` com `GITHUB_ACTOR`/`GITHUB_TOKEN` (ou `gpr.user`/`gpr.key`). Os controladores implementam as interfaces geradas (`AutenticacaoApi`, `ContratosApi`, …) e usam os modelos de `br.ufla.gcc188.cooperativa.api.model`; os DTOs manuais foram removidos. O CI do backend executa Schemathesis contra o documento publicado.
+- **Front:** versão fixada em `package.json`; o `.npmrc` aponta `@gcc188-cooperativa:registry=https://npm.pkg.github.com`. `npm run generate:api` executa `openapi-typescript` sobre `node_modules/@gcc188-cooperativa/api-contract/dist/openapi.yaml` e gera `src/shared/api/schema.d.ts`; o CI falha se o schema versionado divergir. Orval, Zod e React Hook Form ficaram postergados (B4).
 
-## Verificações do CI (bloqueiam o PR)
+## CI
 
-| Job          | O que garante                                                                                                                        |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `lint`       | Spectral (`operationId` camelCase, `snake_case`, exemplos em recursos e erros, erros em `problem+json`), Redocly, Prettier, yamllint |
-| `breaking`   | oasdiff contra a última tag (política acima)                                                                                         |
-| `java`       | o gerador produz código que compila                                                                                                  |
-| `typescript` | `tsc --noEmit` sobre os tipos gerados                                                                                                |
-| `mock-smoke` | Prism sobe e as respostas de exemplo validam contra os esquemas                                                                      |
-| `governance` | título do PR e commits no padrão                                                                                                     |
+| Job          | O que verifica                                            |
+| ------------ | --------------------------------------------------------- |
+| `lint`       | Spectral, Redocly, Prettier e yamllint                    |
+| `breaking`   | oasdiff contra a última tag e política de compatibilidade |
+| `java`       | geração Java compila (`./gradlew build`)                  |
+| `typescript` | `tsc --noEmit` sobre os tipos gerados                     |
+| `mock-smoke` | Prism sobe e os exemplos validam contra os esquemas       |
+| `governance` | título do PR e mensagens de commit                        |
 
-O teste do contrato contra a implementação (Schemathesis) roda no CI do backend.
+## Fluxo de trabalho
 
-## Consumo
-
-Os pacotes são publicados **somente no GitHub Packages** (`maven.pkg.github.com` e `npm.pkg.github.com`); não há publicação no Maven Central nem no npmjs.
-
-**Backend (Gradle):** a versão fica fixada em `gradle/libs.versions.toml` (`br.ufla.gcc188:cooperativa-api-contract`), com o repositório `https://maven.pkg.github.com/gcc188-cooperativa/gcc188-api-contract` e credenciais `GITHUB_ACTOR`/`GITHUB_TOKEN` (ou `gpr.user`/`gpr.key`). Os controladores implementam as interfaces geradas (`AutenticacaoApi`, `ContratosApi`, …) e usam os modelos de `br.ufla.gcc188.cooperativa.api.model`; os DTOs manuais foram removidos. O CI do backend executa Schemathesis contra o documento publicado do contrato.
-
-**Front (npm):** a versão fica fixada em `package.json` (`@gcc188-cooperativa/api-contract`) e o `.npmrc` aponta `@gcc188-cooperativa:registry=https://npm.pkg.github.com`. O comando `npm run generate:api` executa `openapi-typescript` sobre `node_modules/@gcc188-cooperativa/api-contract/dist/openapi.yaml` e gera `src/shared/api/schema.d.ts`; o CI roda a geração e falha se o arquivo divergir do pacote.
-
-A leitura do GitHub Packages exige _token_ mesmo em repositórios públicos: no CI basta o `GITHUB_TOKEN`; localmente, um _token_ pessoal com `read:packages`.
-
-A integração do front usa `openapi-typescript` (decisão B4); Orval, Zod e React Hook Form ficaram postergados. O histórico da migração do backend e os ajustes já implementados estão em [`docs/divergencias-backend.md`](docs/divergencias-backend.md).
-
-## Java
-
-- Gerador `spring` com `interfaceOnly`, `useSpringBoot4`, `useJackson3`, `useTags` (opções do OpenAPI Generator 7.16.0 em diante), toolchain Java 25 e Spring Boot 4.2.0. DTOs e interfaces em `br.ufla.gcc188.cooperativa.api` (e subpacotes `.model` e `.invoker`).
-- Wrapper Gradle 9.1.0 versionado em `java/`: use `./gradlew` localmente e no CI; a versão do Gradle não é mais passada pelo `setup-gradle`.
-
-## Decisões registradas
-
-- **PD01:** organização Cooperativa (`gcc188-cooperativa` no GitHub); o escopo npm é `@gcc188-cooperativa/api-contract`, fixo em `ts/package.json` (não é mais derivado do dono do repositório no release).
-- **PD02:** publicação exclusivamente no GitHub Packages — Maven em `maven.pkg.github.com` e npm em `npm.pkg.github.com`; não há publicação no Maven Central nem no npmjs.
-- **PD03:** `groupId` `br.ufla.gcc188`, `artifactId` `cooperativa-api-contract` e pacote base Java `br.ufla.gcc188.cooperativa.api`, conforme `java/build.gradle.kts`.
-- **PD12:** Spring Boot `4.2.0` fixado em `java/gradle/libs.versions.toml`.
-- **Wrapper Gradle:** Gradle `9.1.0` versionado em `java/gradlew`, `java/gradlew.bat` e `java/gradle/wrapper/`; o `.gitignore` segue o modelo gitignore.io e não ignora o jar do wrapper.
-
-## Pendências
-
-- Nenhuma pendência estrutural da fase 3: backend e front já consomem os pacotes publicados.
-- O estado de aderência e as decisões de contrato são registrados no [Design](https://github.com/gcc188-cooperativa/gcc188-docs/blob/master/Design/Design.pdf).
+- **Ramos:** _trunk-based_ protegido (D04) — apenas `master` é de longa vida; trabalho em ramos curtos (`docs/*`, `feat/*`, `fix/*`, `chore/*`, `ci/*`, `test/*`, `hotfix/*`), PR com verificações obrigatórias e _squash merge_.
+- **Commits:** Conventional Commits com escopo válido em `commitlint.config.cjs`. Exemplos: `feat(contratos): aprovar contrato e gerar pagamentos (RF-CTR-04)` e `docs(docs): atualizar convenções`. O `lefthook` roda Spectral/Prettier no `pre-commit`, commitlint no `commit-msg` e bundle/geração no `pre-push`.
+- **Versão e publicação:** o Release Please abre ou atualiza o PR de release a cada push em `master` (`CHANGELOG.md`, `java/gradle.properties`, `ts/package.json` e `info.version`). Ao integrá-lo, o workflow cria a tag `vX.Y.Z` e publica os pacotes primeiro no Maven e depois no npm.
+- **Compatibilidade:** antes da 1.0.0, mudança incompatível gera _minor_; a partir da 1.0.0, remoção, renomeação ou mudança de tipo exige `!` no título do PR e uma _major_. Remoções passam antes por `deprecated: true` por ao menos uma _minor_.
+- **Decisões registradas:** PD01 — organização `gcc188-cooperativa` e escopo npm fixo `@gcc188-cooperativa/api-contract`; PD02 — publicação exclusiva no GitHub Packages; PD03 — `groupId br.ufla.gcc188`, `artifactId cooperativa-api-contract` e pacote base `br.ufla.gcc188.cooperativa.api`; PD12 — Spring Boot `4.2.0` em `java/gradle/libs.versions.toml`; Gradle `9.1.0` versionado via wrapper em `java/`.
+- **Documentação:** requisitos e Design ficam em `gcc188-docs`; este repositório guarda o contrato e seus geradores.
