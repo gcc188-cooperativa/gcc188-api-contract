@@ -14,6 +14,11 @@ java {
     withSourcesJar()
 }
 
+tasks.withType<JavaCompile>().configureEach {
+    // Warnings de unchecked/depreciação no código gerado ou do projeto quebram o build.
+    options.compilerArgs.addAll(listOf("-Xlint:unchecked", "-Xlint:deprecation", "-Werror"))
+}
+
 repositories { mavenCentral() }
 
 dependencies {
