@@ -43,10 +43,10 @@ openapi/
     ├── schemas/            # DTOs e enumerações por módulo
     ├── parameters/         # Id, Page, Size, Sort
     ├── responses/          # erros 400, 401, 403, 404, 409 e 422 (application/problem+json)
-    └── examples/           # exemplos de erro usados por Prism e MSW
+    └── examples/           # exemplos de erro usados pelo mock server e MSW
 java/                       # projeto Gradle: gera e publica DTOs e interfaces
 ts/                         # empacota o documento e gera os tipos TypeScript
-scripts/                    # mock-smoke.sh, check-breaking.sh
+scripts/                    # mock-server.mjs, mock-smoke.sh, check-breaking.sh
 docs/                       # convencoes.md e divergencias-backend.md
 .github/workflows/          # ci, governance e release
 ```
@@ -75,7 +75,7 @@ Os pacotes exigem _token_ de leitura do GitHub Packages mesmo em repositórios p
 | `breaking`   | oasdiff contra a última tag e política de compatibilidade |
 | `java`       | geração Java compila (`./gradlew build`)                  |
 | `typescript` | `tsc --noEmit` sobre os tipos gerados                     |
-| `mock-smoke` | Prism sobe e os exemplos validam contra os esquemas       |
+| `mock-smoke` | mock server sobe e os exemplos validam contra os esquemas |
 | `governance` | título do PR e mensagens de commit                        |
 
 ## Fluxo de trabalho
