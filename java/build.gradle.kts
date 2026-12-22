@@ -30,7 +30,7 @@ val bundled = rootProject.layout.projectDirectory.file("../build/openapi.yaml")
 val generatedDir = layout.buildDirectory.dir("generated")
 
 // O documento empacotado é produzido pelo Redocly (npm run bundle, na raiz do repositório).
-val bundleContract by tasks.registering(Exec::class) {
+val bundleContract = tasks.register<Exec>("bundleContract") {
     workingDir = rootProject.projectDir.parentFile
     commandLine("npm", "run", "--silent", "bundle")
     inputs.dir(rootProject.projectDir.parentFile.resolve("openapi"))
