@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: pip install yamllint && yamllint .
       - run: npm run lint
+      - run: npm audit --audit-level=high
   breaking:
     name: oasdiff (mudanças incompatíveis)
     if: github.event_name == 'pull_request'
