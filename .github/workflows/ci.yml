@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: pip install yamllint && yamllint .
       - run: npm run lint
+      - run: npm audit --audit-level=high
   breaking:
     name: oasdiff (mudanças incompatíveis)
     if: github.event_name == 'pull_request'
@@ -67,7 +68,7 @@ jobs:
       - run: npm run build && npm run typecheck
         working-directory: ts
   mock-smoke:
-    name: Prism (mock-smoke)
+    name: Mock (mock-smoke)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

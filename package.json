@@ -9,7 +9,7 @@
     "format": "prettier --write \"openapi/**/*.yaml\" \"*.{json,md,yaml}\" \".github/**/*.yml\"",
     "format:check": "prettier --check \"openapi/**/*.yaml\" \"*.{json,md,yaml}\" \".github/**/*.yml\"",
     "bundle": "redocly bundle openapi/openapi.yaml -o build/openapi.yaml",
-    "mock": "npm run bundle && prism mock -h 127.0.0.1 -p 4010 --errors build/openapi.yaml",
+    "mock": "npm run bundle && node scripts/mock-server.mjs",
     "mock:smoke": "bash scripts/mock-smoke.sh",
     "breaking": "bash scripts/check-breaking.sh",
     "prepare": "lefthook install"
@@ -17,8 +17,9 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.2.4",
+    "@hono/node-server": "^2.1.13",
     "@redocly/cli": "^2.94.0",
-    "@stoplight/prism-cli": "^5.16.0",
+    "@scalar/mock-server": "^0.22.3",
     "@stoplight/spectral-cli": "^6.13.0",
     "lefthook": "^2.3.3",
     "prettier": "^3.10.3"
