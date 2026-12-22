@@ -60,6 +60,8 @@ openApiGenerate {
         "useResponseEntity" to "true",
         "hideGenerationTimestamp" to "true",
         "sortParamsByRequiredFlag" to "true",
+        "generateJsonIncludeAnnotations" to "false",
+        "generateJsonSetterNullsAnnotations" to "false",
     ))
 }
 
