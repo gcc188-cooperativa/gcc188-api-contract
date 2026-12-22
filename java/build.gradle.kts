@@ -14,6 +14,11 @@ java {
     withSourcesJar()
 }
 
+tasks.withType<JavaCompile>().configureEach {
+    // Warnings de unchecked/depreciação no código gerado ou do projeto quebram o build.
+    options.compilerArgs.addAll(listOf("-Xlint:unchecked", "-Xlint:deprecation", "-Werror"))
+}
+
 repositories { mavenCentral() }
 
 dependencies {
@@ -24,6 +29,7 @@ dependencies {
     api(libs.jackson.annotations)
     api(libs.jakarta.annotation)
     api(libs.jakarta.servlet)
+    api(libs.jspecify)
 }
 
 val bundled = rootProject.layout.projectDirectory.file("../build/openapi.yaml")
@@ -50,6 +56,7 @@ openApiGenerate {
         "interfaceOnly" to "true",          // só DTOs e interfaces; sem implementação
         "useSpringBoot4" to "true",         // opções disponíveis desde o gerador 7.16.0
         "useJackson3" to "true",
+        "useJspecify" to "true",
         "useTags" to "true",                // uma interface por tag (ContratosApi, ...)
         "skipDefaultInterface" to "true",
         "useBeanValidation" to "true",
