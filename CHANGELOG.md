@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/gcc188-cooperativa/gcc188-api-contract/compare/v0.4.1...v0.5.0) (2026-12-22)
+
+
+### Features
+
+* **java:** migrar anotações de nulidade para JSpecify ([#38](https://github.com/gcc188-cooperativa/gcc188-api-contract/issues/38)) ([f9367b9](https://github.com/gcc188-cooperativa/gcc188-api-contract/commit/f9367b9b56ff239519cbc63fa3cf1483af9b01eb))
+
+
+### Bug Fixes
+
+* **deps:** substituir Prism pelo mock server do Scalar ([#39](https://github.com/gcc188-cooperativa/gcc188-api-contract/issues/39)) ([2e1b70b](https://github.com/gcc188-cooperativa/gcc188-api-contract/commit/2e1b70bdaed095dba23a16fe52e41cb52a1d61f7))
+
 ## [0.4.1](https://github.com/gcc188-cooperativa/gcc188-api-contract/compare/v0.4.0...v0.4.1) (2026-12-18)
 
 
