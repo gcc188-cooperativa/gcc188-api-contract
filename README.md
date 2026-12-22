@@ -19,12 +19,12 @@ Requisitos: Node.js LTS e npm. O binário `oasdiff` só é necessário para `npm
 npm ci               # instala ferramentas e ganchos lefthook
 npm run lint         # Spectral + Redocly + Prettier
 npm run bundle       # gera build/openapi.yaml
-npm run mock         # Prism em http://127.0.0.1:4010
+npm run mock         # mock server do Scalar em http://127.0.0.1:4010
 npm run mock:smoke   # valida exemplos contra os esquemas
 npm run breaking     # compara com a última tag (oasdiff)
 ```
 
-O Prism serve na raiz e ignora o prefixo relativo `/api/v1` de `servers`; no sistema integrado o Caddy roteia `/api/*` para o backend (`gcc188-infra`).
+O mock server do Scalar serve na raiz e ignora o prefixo relativo `/api/v1` de `servers`; no sistema integrado o Caddy roteia `/api/*` para o backend (`gcc188-infra`).
 
 Para validar os geradores:
 

@@ -67,7 +67,7 @@ jobs:
       - run: npm run build && npm run typecheck
         working-directory: ts
   mock-smoke:
-    name: Prism (mock-smoke)
+    name: Mock (mock-smoke)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

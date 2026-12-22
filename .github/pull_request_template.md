@@ -23,7 +23,7 @@
 - [ ] `npm run breaking` (sem mudança incompatível, ou declarada com `!` no título)
 - [ ] `(cd ts && npm run build && npm run typecheck)`
 - [ ] `(cd java && ./gradlew build)`
-- [ ] Exemplos e descrições das operações atualizados (Spectral/Prism)
+- [ ] Exemplos e descrições das operações atualizados (Spectral/mock)
 - [ ] `CHANGELOG.md`/versões não editados à mão (Release Please cuida disso)
 
 ## Compatibilidade

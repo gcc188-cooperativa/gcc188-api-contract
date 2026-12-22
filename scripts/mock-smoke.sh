@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Sobe o Prism com o documento empacotado e confere que os exemplos respondem e validam (--errors).
+# Sobe o mock server do Scalar com o documento empacotado e confere que os exemplos respondem e validam.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PORT="${PRISM_PORT:-4010}"; BASE="http://127.0.0.1:${PORT}"  # o Prism ignora o prefixo relativo /api/v1 e serve na raiz
+PORT="${MOCK_PORT:-4010}"; BASE="http://127.0.0.1:${PORT}"  # o mock server ignora o prefixo relativo /api/v1 e serve na raiz
 npm run --silent bundle
-npx --no-install prism mock -h 127.0.0.1 -p "$PORT" --errors build/openapi.yaml >build/prism.log 2>&1 &
+MOCK_PORT="$PORT" node scripts/mock-server.mjs >build/mock.log 2>&1 &
 PID=$!; trap 'kill $PID 2>/dev/null || true' EXIT
 for _ in $(seq 1 60); do curl -s -o /dev/null "http://127.0.0.1:${PORT}/" && break; sleep 0.5; done
 fail=0
