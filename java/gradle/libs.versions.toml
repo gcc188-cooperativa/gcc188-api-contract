@@ -11,6 +11,7 @@ jakarta-validation = { module = "jakarta.validation:jakarta.validation-api" }
 jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations" }
 jakarta-annotation = { module = "jakarta.annotation:jakarta.annotation-api" }
 jakarta-servlet = { module = "jakarta.servlet:jakarta.servlet-api" }
+jspecify = { module = "org.jspecify:jspecify" }
 
 [plugins]
 openapi-generator = { id = "org.openapi.generator", version.ref = "openapiGenerator" }
