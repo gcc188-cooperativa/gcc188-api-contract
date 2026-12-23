@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/gcc188-cooperativa/gcc188-api-contract/compare/v0.5.0...v0.6.0) (2026-12-23)
+
+
+### Features
+
+* **clientes:** separar consulta de clientes da escrita (RF-CLI-02) ([#44](https://github.com/gcc188-cooperativa/gcc188-api-contract/issues/44)) ([6979bc4](https://github.com/gcc188-cooperativa/gcc188-api-contract/commit/6979bc4d8add579e03603bc1a1d59fae680d9940))
+
 ## [0.5.0](https://github.com/gcc188-cooperativa/gcc188-api-contract/compare/v0.4.1...v0.5.0) (2026-12-22)
 
 
