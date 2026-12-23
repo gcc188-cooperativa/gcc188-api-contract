@@ -1,7 +1,7 @@
 # Versões fixadas (RNF-26).
 [versions]
 openapiGenerator = "7.28.0"
-springBoot = "4.2.0"
+springBoot = "4.2.1"
 
 [libraries]
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "springBoot" }
