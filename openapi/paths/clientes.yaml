@@ -109,7 +109,7 @@ clientes_id:
         content:
           application/json:
             schema:
-              $ref: ../components/schemas/clientes.yaml#/Cliente
+              $ref: ../components/schemas/clientes.yaml#/ClienteConsulta
       '400':
         $ref: ../components/responses/erros.yaml#/BadRequest
       '401':

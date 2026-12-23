@@ -2,7 +2,7 @@
 
 Contrato **OpenAPI 3.1** da API REST da cooperativa de transportes — fonte de verdade do sistema (_contract-first_, D06). Requisitos e decisões estão em [gcc188-docs](https://github.com/gcc188-cooperativa/gcc188-docs); backend e front não copiam o documento, mas consomem os pacotes versionados publicados no **GitHub Packages** (D07).
 
-**Versão atual:** 0.4.1 (`.release-please-manifest.json`). Cobertura: 35 rotas, 47 operações e 53 esquemas.
+**Versão atual:** definida em `.release-please-manifest.json` e em `openapi/openapi.yaml`. Cobertura: 35 rotas, 47 operações e 54 esquemas.
 
 | Pacote (GitHub Packages)                        | Conteúdo                                                                               | Consumo                                                          |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |

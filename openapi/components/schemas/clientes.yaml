@@ -19,9 +19,7 @@ ClienteResumo:
       documento: '12345678000195'
 Cliente:
   type: object
-  description:
-    Ao motorista, a API devolve somente a identificação (id, nome, documento); os demais campos vêm nulos
-    (RN10).
+  description: Cadastro completo do cliente, retornado nas operações administrativas de escrita.
   required:
     - id
     - usuario_id
@@ -78,6 +76,75 @@ Cliente:
       ativo: true
       criado_em: '2026-11-10T13:00:00Z'
       atualizado_em: '2026-11-10T13:00:00Z'
+ClienteConsulta:
+  type: object
+  description:
+    Dados do cliente nas consultas. Administrador e financeiro recebem o cadastro completo; o cliente
+    recebe os dados completos do próprio cadastro. Ao motorista, a API devolve somente a identificação
+    (id, nome e documento), e os demais campos ficam ausentes ou nulos (RN10).
+  required:
+    - id
+    - nome
+    - documento
+  properties:
+    id:
+      type: integer
+      format: int64
+      minimum: 1
+      readOnly: true
+    usuario_id:
+      type:
+        - integer
+        - 'null'
+      format: int64
+      minimum: 1
+    nome:
+      type: string
+      maxLength: 120
+    documento:
+      type: string
+      pattern: ^([0-9]{11}|[0-9]{14})$
+      description: CPF ou CNPJ, somente dígitos.
+    telefone:
+      type:
+        - string
+        - 'null'
+      maxLength: 20
+    email_contato:
+      type:
+        - string
+        - 'null'
+      format: email
+      maxLength: 160
+    ativo:
+      type:
+        - boolean
+        - 'null'
+    criado_em:
+      type:
+        - string
+        - 'null'
+      format: date-time
+      readOnly: true
+    atualizado_em:
+      type:
+        - string
+        - 'null'
+      format: date-time
+      readOnly: true
+  examples:
+    - id: 1
+      usuario_id: 3
+      nome: Transportes Alfa Ltda
+      documento: '12345678000195'
+      telefone: '3532220000'
+      email_contato: contato@alfa.example
+      ativo: true
+      criado_em: '2026-11-10T13:00:00Z'
+      atualizado_em: '2026-11-10T13:00:00Z'
+    - id: 1
+      nome: Transportes Alfa Ltda
+      documento: '12345678000195'
 ClienteDados:
   type: object
   required:
@@ -150,7 +217,7 @@ ClientePagina:
     content:
       type: array
       items:
-        $ref: '#/Cliente'
+        $ref: '#/ClienteConsulta'
     page:
       type: integer
       minimum: 0

@@ -189,6 +189,8 @@ components:
       $ref: components/schemas/clientes.yaml#/ClienteResumo
     Cliente:
       $ref: components/schemas/clientes.yaml#/Cliente
+    ClienteConsulta:
+      $ref: components/schemas/clientes.yaml#/ClienteConsulta
     ClienteDados:
       $ref: components/schemas/clientes.yaml#/ClienteDados
     ClienteCriacao:
