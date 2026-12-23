@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/gcc188-cooperativa/gcc188-api-contract/compare/v0.6.0...v0.7.0) (2026-12-23)
+
+
+### Features
+
+* **test:** validar atualizacao do lockfile ([0a4d4d0](https://github.com/gcc188-cooperativa/gcc188-api-contract/commit/0a4d4d0a3f525738a5a515f8dcdc574c030ed2a1))
+
 ## [0.6.0](https://github.com/gcc188-cooperativa/gcc188-api-contract/compare/v0.5.0...v0.6.0) (2026-12-23)
 
 
