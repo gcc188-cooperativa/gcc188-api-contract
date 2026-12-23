@@ -11,6 +11,8 @@
       "extra-files": [
         "java/gradle.properties",
         { "type": "json", "path": "ts/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "ts/package-lock.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "ts/package-lock.json", "jsonpath": "$.packages[''].version" },
         { "type": "yaml", "path": "openapi/openapi.yaml", "jsonpath": "$.info.version" }
       ]
     }
