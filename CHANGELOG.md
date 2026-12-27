@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.0](https://github.com/gcc188-cooperativa/gcc188-api-contract/compare/v0.6.0...v0.7.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* **relatorios:** exigir período na inadimplência (RF-REL-03) ([#48](https://github.com/gcc188-cooperativa/gcc188-api-contract/issues/48))
+
+### Features
+
+* **relatorios:** exigir período na inadimplência (RF-REL-03) ([#48](https://github.com/gcc188-cooperativa/gcc188-api-contract/issues/48)) ([32fb4a1](https://github.com/gcc188-cooperativa/gcc188-api-contract/commit/32fb4a1ca36c60b88571bfd053072ba04a2f5697))
+
 ## [0.6.0](https://github.com/gcc188-cooperativa/gcc188-api-contract/compare/v0.5.0...v0.6.0) (2026-12-23)
 
 
