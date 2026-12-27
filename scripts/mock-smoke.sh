@@ -28,7 +28,7 @@ check GET /pagamentos 200
 check GET /despesas 200
 check GET /despesas/totais 200
 check GET "/relatorios/resumo-financeiro?${PER}" 200
-check GET /relatorios/inadimplencia 200
+check GET /relatorios/inadimplencia?${PER} 200
 check GET /painel/indicadores 200
 check POST /contratos/1/aprovacao 200
 check POST /pagamentos/1/baixa 200 '{"data_baixa":"2026-12-10"}'
