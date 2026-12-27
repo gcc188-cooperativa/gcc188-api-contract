@@ -226,6 +226,7 @@ InadimplenciaItemCooperado:
       description: Valor em reais com duas casas decimais (D39).
 Inadimplencia:
   type: object
+  description: Pagamentos em atraso no período consultado, agrupados por Cliente e por Cooperado.
   required:
     - por_cliente
     - por_cooperado

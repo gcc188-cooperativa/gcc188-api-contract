@@ -86,11 +86,30 @@ relatorios_inadimplencia:
     tags:
       - relatorios
     summary: Pagamentos em atraso agrupados
-    description: '**Papéis:** ADMINISTRADOR, FINANCEIRO.'
+    description: '**Papéis:** ADMINISTRADOR, FINANCEIRO.
+
+
+      Considera pagamentos com situação PREVISTO, vencimento entre `data_inicio` e
+      `data_fim` (inclusive) e anterior à data de referência (hoje).'
     operationId: obterInadimplencia
     x-papeis:
       - ADMINISTRADOR
       - FINANCEIRO
+    parameters:
+      - name: data_inicio
+        in: query
+        required: true
+        description: Início do período (inclusive) para a data de vencimento.
+        schema:
+          type: string
+          format: date
+      - name: data_fim
+        in: query
+        required: true
+        description: Fim do período (inclusive) para a data de vencimento.
+        schema:
+          type: string
+          format: date
     responses:
       '200':
         description: Consulta realizada.
